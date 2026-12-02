@@ -6,11 +6,11 @@
 
 ## 1. Visão geral
 
-**Ideia:** aplicativo de guarda-roupa digital integrado a um marketplace de roupas usadas. O usuário cataloga suas peças, descobre o que usa pouco e pode anunciar/trocar essas peças.
+**Ideia:** aplicativo de guarda-roupa digital integrado a um marketplace de roupas usadas. O usuário cataloga suas peças, descobre o que usa pouco e pode anunciar essas peças para venda.
 
 **Proposta de valor (do Canvas):**
 1. Facilitar o inventário de peças de roupas.
-2. Possibilitar a troca ou venda de itens não utilizados.
+2. Possibilitar a venda de itens não utilizados.
 3. Mostrar peças pouco utilizadas pelo usuário.
 
 **Segmentos:** Pessoa física.
@@ -26,7 +26,7 @@
 | Guarda-roupa com filtros | Pagamento real (será simulado) |
 | Criar/gerenciar anúncios | Logística real / frete |
 | Marketplace com busca e filtros | Chat em tempo real |
-| Compra e proposta de troca (simuladas) | Venda de dados |
+| Compra (simulada) | Venda de dados |
 | Peças pouco usadas (alerta) | IA para sugestão de looks (versão simples/manual) |
 | Destaque de anúncio (simulado) | Notificações push |
 
@@ -46,7 +46,7 @@
 | Ator | Descrição |
 |---|---|
 | **Visitante** | Não logado. Só vê a tela de boas-vindas/login. |
-| **Usuário** | Cataloga peças, anuncia, compra, propõe trocas. |
+| **Usuário** | Cataloga peças, anuncia e compra. |
 | **Sistema** | Calcula comissão, identifica peças pouco usadas, sugere looks. |
 
 ---
@@ -65,18 +65,16 @@
     "categoria": "Casacos", "cor": "Azul", "tamanho": "M", "marca": "Levi's",
     "estacao": ["Outono", "Inverno"], "ocasiao": "Casual",
     "estado": "Ótimo", "usos": 2, "ultimoUso": "2026-03-10",
-    "dataCadastro": "2026-01-05", "status": "no_armario | anunciada | vendida | trocada"
+    "dataCadastro": "2026-01-05", "status": "no_armario | anunciada | vendida"
   }],
   "anuncios": [{
     "id": "a1", "pecaId": "p1", "vendedorId": "u1",
     "titulo": "Jaqueta jeans Levi's M", "descricao": "...",
-    "tipo": "venda | troca | ambos", "preco": 120.00,
-    "preferenciaTroca": "Prefiro camisas M", "destaque": false,
+    "preco": 120.00, "destaque": false,
     "status": "ativo | pausado | vendido", "dataCriacao": "2026-04-01"
   }],
   "favoritos": ["a3", "a7"],
   "transacoes": [{ "id": "t1", "anuncioId": "a1", "compradorId": "u2", "valor": 120, "comissao": 12, "tipo": "venda" }],
-  "propostasTroca": [{ "id": "pt1", "anuncioId": "a1", "pecaOferecidaId": "p9", "deId": "u2", "status": "pendente | aceita | recusada" }],
   "looks": [{ "id": "l1", "nome": "Look de trabalho", "pecasIds": ["p1", "p2", "p5"] }]
 }
 ```
@@ -98,14 +96,12 @@
 | RN02 | Só é possível **anunciar peças do próprio guarda-roupa** com status `no_armario`. |
 | RN03 | Uma peça só pode ter **um anúncio ativo** por vez. |
 | RN04 | Ao criar o anúncio, a peça passa para `anunciada`. Ao pausar/excluir o anúncio, volta para `no_armario`. |
-| RN05 | **Comissão** padrão de **10%** sobre vendas. Troca não tem comissão. |
+| RN05 | **Comissão** padrão de **10%** sobre vendas. |
 | RN07 | Anúncio **destacado** aparece no topo do marketplace com etiqueta "Destaque" (custo simulado: R$ 4,90 por 7 dias). |
 | RN08 | Peça **pouco utilizada** = `usos ≤ 2` **e** cadastrada há mais de 90 dias, **ou** sem uso há mais de 180 dias. |
-| RN09 | Usuário **não pode comprar nem propor troca** no próprio anúncio. |
-| RN10 | Anúncio do tipo `troca` não exibe preço; tipo `ambos` exibe preço e preferência de troca. |
+| RN09 | Usuário **não pode comprar** o próprio anúncio. |
 | RN11 | Após venda concluída, a peça muda para `vendida` e **sai** do guarda-roupa ativo (vai ao histórico). |
 | RN12 | Preço mínimo de anúncio: R$ 5,00. |
-| RN13 | Ao aceitar uma troca, as duas peças trocam de dono (simulado) e os anúncios são encerrados. |
 
 ---
 
@@ -125,11 +121,11 @@
 │ Guarda-   │   │Marketplace│ │ Looks    │ │ Meus      │  │  Perfil   │
 │ roupa     │   │           │ │          │ │ anúncios  │  │           │
 └─────┬─────┘   └─────┬─────┘ └─┬────────┘ └───┬───────┘  └───────────┘
- ┌────┼─────┐         │         │          ┌───┴────┐
- │Cad.│Det. │    Detalhe do   Criar/      Propostas  Novo
- │peça│peça │    anúncio      ver look    de troca   anúncio
- └────┴──┬──┘      │ │
-         │         │ └──► Proposta de troca
+ ┌────┼─────┐         │         │              │
+ │Cad.│Det. │    Detalhe do   Criar/      Novo
+ │peça│peça │    anúncio      ver look    anúncio
+ └────┴──┬──┘      │
+         │         │
     Criar anúncio  └────► Checkout simulado
 ```
 
@@ -146,12 +142,11 @@
 | T03 | Meu Guarda-roupa | `#/guarda-roupa` | UC03, UC04 | Busca, filtros (chips), grade de peças, contador, botão ＋ |
 | T04 | Cadastrar / Editar peça | `#/peca/nova`, `#/peca/:id/editar` | UC02, UC05 | Upload de foto, formulário, seletores, botões salvar/cancelar |
 | T05 | Detalhe da peça | `#/peca/:id` | UC05, UC06, UC09 | Foto, atributos, contador de usos, ações (usei, editar, anunciar, excluir) |
-| T06 | Criar anúncio | `#/anuncio/novo?peca=:id` | UC06 | Peça selecionada, título, descrição, tipo, preço, simulador de ganho |
+| T06 | Criar anúncio | `#/anuncio/novo?peca=:id` | UC06 | Peça selecionada, título, descrição, preço, simulador de ganho |
 | T07 | Marketplace | `#/marketplace` | UC07 | Busca, filtros, ordenação, grade de anúncios, selo de destaque |
-| T08 | Detalhe do anúncio | `#/anuncio/:id` | UC07, UC08 | Foto, preço, vendedor, selo, botões Comprar/Propor troca/Favoritar |
+| T08 | Detalhe do anúncio | `#/anuncio/:id` | UC07, UC08 | Foto, preço, vendedor, selo, botões Comprar/Favoritar |
 | T09 | Checkout simulado | `#/anuncio/:id/comprar` | UC08 | Resumo, endereço, forma de pagamento, total, confirmar |
-| T10 | Proposta de troca | `#/anuncio/:id/trocar` | UC08 | Peça desejada, seleção de peça própria, mensagem, enviar |
-| T11 | Meus anúncios | `#/meus-anuncios` | UC11 | Abas (Ativos/Pausados/Vendidos), cards, ações, propostas recebidas |
+| T11 | Meus anúncios | `#/meus-anuncios` | UC11 | Abas (Ativos/Pausados/Vendidos), cards, ações |
 | T12 | Peças pouco usadas | `#/pecas-paradas` | UC09 | Lista de peças paradas, motivo, ações (anunciar/marcar uso) |
 | T13 | Looks | `#/looks` | UC12 | Lista de looks, botão criar, sugestão automática |
 | T14 | Montar look | `#/looks/novo` | UC12 | Seleção de peças por categoria, pré-visualização, salvar |
@@ -319,14 +314,12 @@
 1. Em T05 (ou em T12), usuário toca em **Anunciar esta peça**.
 2. Sistema abre T06 com a foto e os dados da peça já preenchidos (título sugerido: "Categoria + Marca + Tamanho").
 3. Usuário edita título e descrição.
-4. Escolhe o **tipo**: Venda · Troca · Venda ou troca.
-5. Se Venda/Ambos: informa o preço. Sistema exibe **simulador**:
+4. Informa o preço. Sistema exibe **simulador**:
    > Preço R$ 100,00 → comissão (10%) R$ 10,00 → **você recebe R$ 90,00**
-6. Se Troca/Ambos: informa o que gostaria de receber (opcional).
-7. Opcional: ativa **Destacar anúncio** (R$ 4,90 / 7 dias — simulado).
-8. Toca em **Publicar anúncio**.
-9. Sistema valida, cria o anúncio, atualiza o status da peça e mostra "Anúncio publicado!".
-10. Redireciona para T11 (aba Ativos).
+5. Opcional: ativa **Destacar anúncio** (R$ 4,90 / 7 dias — simulado).
+6. Toca em **Publicar anúncio**.
+7. Sistema valida, cria o anúncio, atualiza o status da peça e mostra "Anúncio publicado!".
+8. Redireciona para T11 (aba Ativos).
 
 **Alternativos**
 - **A1 — Salvar como rascunho:** (opcional no MVP) anúncio fica `pausado`.
@@ -351,8 +344,8 @@
 **Fluxo principal**
 1. Usuário acessa **Marketplace**.
 2. Sistema lista os anúncios `ativos` **de outros usuários**, com os **destacados primeiro**.
-3. Cada card exibe: foto, título, preço (ou "Troca"), tamanho, cidade e etiqueta (Destaque).
-4. Usuário usa busca e filtros: categoria, tamanho, cor, faixa de preço, tipo (Venda/Troca), estado.
+3. Cada card exibe: foto, título, preço, tamanho, cidade e etiqueta (Destaque).
+4. Usuário usa busca e filtros: categoria, tamanho, cor, faixa de preço, estado.
 5. Ordena por: Mais recentes · Menor preço · Maior preço.
 6. Toca em um card → T08 (detalhe).
 
@@ -365,15 +358,15 @@
 
 ---
 
-### UC08 — Comprar ou propor troca (simulado)
+### UC08 — Comprar (simulado)
 
 | Campo | Descrição |
 |---|---|
 | **Ator** | Usuário (comprador) |
 | **Pré-condição** | Anúncio ativo de outro usuário (RN09) |
-| **Telas** | T08 → T09 (compra) ou T10 (troca) |
+| **Telas** | T08 → T09 |
 
-**Fluxo principal — Compra**
+**Fluxo principal**
 1. Em T08, toca em **Comprar**.
 2. Sistema abre T09 com resumo: item, preço, taxa de envio simulada (valor fixo, ex.: R$ 15,00), total.
 3. Usuário preenche endereço e escolhe pagamento (Pix / Cartão — apenas visual).
@@ -381,17 +374,9 @@
 5. Sistema registra a `transação`, calcula a comissão (RN05/RN06), muda o anúncio para `vendido` e a peça para `vendida` (RN11).
 6. Exibe tela de sucesso com número do pedido e botão **Voltar ao marketplace**.
 
-**Fluxo alternativo — Proposta de troca**
-1. Em T08, toca em **Propor troca** (disponível para tipo `troca` ou `ambos`).
-2. Sistema abre T10 com a peça desejada no topo e a lista das **peças próprias** disponíveis.
-3. Usuário seleciona uma peça e (opcional) escreve uma mensagem.
-4. Toca em **Enviar proposta**; sistema cria a proposta com status `pendente`.
-5. O vendedor vê a proposta em T11 e pode **Aceitar** ou **Recusar** (RN13).
-
 **Exceções**
 - **E1:** endereço incompleto → impede confirmar.
-- **E2:** usuário sem peças disponíveis → "Você não tem peças disponíveis para trocar" + link para cadastrar.
-- **E3:** anúncio vendido por outra pessoa enquanto navegava → "Este anúncio não está mais disponível".
+- **E2:** anúncio vendido por outra pessoa enquanto navegava → "Este anúncio não está mais disponível".
 
 ---
 
@@ -440,13 +425,12 @@
 
 **Fluxo principal**
 1. Usuário acessa **Meus anúncios** (via Perfil ou Início).
-2. Sistema mostra abas: **Ativos · Pausados · Vendidos/Trocados · Propostas**.
-3. Cada card exibe foto, título, preço, tipo, visualizações (contador simples) e favoritos.
+2. Sistema mostra abas: **Ativos · Pausados · Vendidos**.
+3. Cada card exibe foto, título, preço, visualizações (contador simples) e favoritos.
 4. Ações por anúncio: **Editar**, **Pausar/Reativar**, **Destacar**, **Excluir**.
 
 **Alternativos**
-- **A1 — Propostas de troca:** na aba Propostas, usuário vê a peça oferecida e escolhe **Aceitar** ou **Recusar**.
-- **A2 — Excluir:** pede confirmação; peça volta a `no_armario` (RN04).
+- **A1 — Excluir:** pede confirmação; peça volta a `no_armario` (RN04).
 
 ---
 
@@ -536,7 +520,7 @@
 │                              │
 │ ┌──────────────────────────┐ │
 │ │ ⚠ 6 peças pouco usadas   │ │
-│ │ Que tal vender ou trocar?│ │
+│ │ Que tal vender?          │ │
 │ │            [ Ver peças ] │ │
 │ └──────────────────────────┘ │
 │                              │
@@ -546,14 +530,14 @@
 │ Destaques do marketplace  >  │
 │ ┌────┐ ┌────┐ ┌────┐        │
 │ │ ▢  │ │ ▢  │ │ ▢  │ →      │
-│ │R$80│ │Troca│ │R$45│        │
+│ │R$80│ │R$65│ │R$45│        │
 │ └────┘ └────┘ └────┘        │
 ├──────────────────────────────┤
 │ 🏠   👚   ＋   🛍   👤        │
 └──────────────────────────────┘
 ```
 
-**Elementos:** saudação, ícone de notificações (propostas), 4 indicadores, card de alerta (condicional), atalhos, carrossel de destaques, barra de navegação.
+**Elementos:** saudação, ícone de notificações, 4 indicadores, card de alerta (condicional), atalhos, carrossel de destaques, barra de navegação.
 
 ---
 
@@ -692,23 +676,19 @@
 │ Descrição                    │
 │ [________________________]   │
 │ [________________________]   │
-│ Tipo de anúncio              │
-│ (•) Venda ( ) Troca ( ) Ambos│
 │ Preço (R$) *                 │
 │ [ 120,00 ]                   │
 │ ┌──────────────────────────┐ │
 │ │ Comissão (10%) −R$ 12,00 │ │
 │ │ Você recebe  R$ 108,00   │ │
 │ └──────────────────────────┘ │
-│ O que aceita em troca?       │
-│ [________________________]   │
 │ [✓] Destacar (R$ 4,90/7 dias)│
 │                              │
 │ [    PUBLICAR ANÚNCIO     ]  │
 └──────────────────────────────┘
 ```
 
-**Elementos:** resumo da peça, título, descrição, seletor de tipo, preço (condicional), simulador de comissão, campo de preferência de troca (condicional), opção de destaque, botão publicar.
+**Elementos:** resumo da peça, título, descrição, preço, simulador de comissão, opção de destaque, botão publicar.
 
 ---
 
@@ -726,7 +706,7 @@
 │ │ ★Destaque ♡│ │          ♡ ││
 │ │     ▢      │ │     ▢      ││
 │ │ Jaqueta M  │ │ Vestido P  ││
-│ │ R$ 120     │ │ 🔄 Troca   ││
+│ │ R$ 120     │ │ R$ 65      ││
 │ │ Passo Fundo │ │ Carazinho   ││
 │ └────────────┘ └────────────┘│
 │ ┌────────────┐ ┌────────────┐│
@@ -738,7 +718,7 @@
 └──────────────────────────────┘
 ```
 
-**Elementos:** busca, filtros (categoria, tamanho, cor, preço, tipo, estado), ordenação, chips de categoria rápida, cards com foto/título/preço ou "Troca"/tamanho/cidade, etiqueta "Destaque", ícone de favorito, acesso aos favoritos.
+**Elementos:** busca, filtros (categoria, tamanho, cor, preço, estado), ordenação, chips de categoria rápida, cards com foto/título/preço/tamanho/cidade, etiqueta "Destaque", ícone de favorito, acesso aos favoritos.
 
 ---
 
@@ -753,22 +733,20 @@
 │ └──────────────────────────┘ │
 │ Jaqueta jeans Levi's M       │
 │ R$ 120,00     [★ Destaque]   │
-│ Também aceita troca          │
 │ ──────────────────────────── │
 │ Tamanho M · Azul · Seminovo  │
 │ Categoria Casacos            │
 │ Descrição:                   │
 │ Pouco usada, sem manchas...  │
 │ ──────────────────────────── │
-│ 👤 Brechó da Ana             │
+│ 👤 Ana                       │
 │ 📍 Passo Fundo · 12 anúncios │
 │                              │
 │ [        COMPRAR         ]   │
-│ [      PROPOR TROCA      ]   │
 └──────────────────────────────┘
 ```
 
-**Elementos:** foto, título, preço, etiquetas (destaque/tipo), atributos, descrição, card do vendedor (nome, selo, cidade, nº de anúncios), botões Comprar e Propor troca (condicionais ao tipo), favoritar, compartilhar (copiar link).
+**Elementos:** foto, título, preço, etiqueta de destaque, atributos, descrição, card do vendedor (nome, selo, cidade, nº de anúncios), botão Comprar, favoritar, compartilhar (copiar link).
 
 ---
 
@@ -799,30 +777,6 @@
 
 ---
 
-### T10 — Proposta de troca
-
-```
-┌──────────────────────────────┐
-│ ←  Propor troca              │
-├──────────────────────────────┤
-│ Você quer:                   │
-│ ┌────┐ Vestido floral P      │
-│ │ ▢  │ de Carla              │
-│ └────┘                       │
-│ Escolha uma peça sua:        │
-│ ┌──────┐┌──────┐┌──────┐     │
-│ │ ▢ ◉  ││  ▢   ││  ▢   │     │
-│ │Blusa ││Saia  ││Short │     │
-│ └──────┘└──────┘└──────┘     │
-│ Mensagem (opcional)          │
-│ [________________________]   │
-│                              │
-│ [     ENVIAR PROPOSTA     ]  │
-└──────────────────────────────┘
-```
-
----
-
 ### T11 — Meus anúncios
 
 ```
@@ -830,7 +784,6 @@
 │ ←  Meus anúncios             │
 ├──────────────────────────────┤
 │ [Ativos][Pausados][Vendidos] │
-│ [Propostas (2)]              │
 │                              │
 │ ┌──────────────────────────┐ │
 │ │ ┌────┐ Jaqueta jeans     │ │
@@ -843,8 +796,6 @@
 │ └──────────────────────────┘ │
 └──────────────────────────────┘
 ```
-
-**Aba Propostas:** card com peça desejada ↔ peça oferecida, mensagem, botões **Aceitar** / **Recusar**.
 
 ---
 
@@ -983,7 +934,7 @@ Grade de 2 colunas idêntica à T07, contendo apenas anúncios favoritados; cora
 2. **Sprint 1:** T01 → T03 → T04 → T05 (cadastro e guarda-roupa).
 3. **Sprint 2:** filtros e busca (UC04) + T02 (início) + T12 (peças paradas).
 4. **Sprint 3:** T06 → T11 (criar e gerenciar anúncios).
-5. **Sprint 4:** T07 → T08 → T09 → T10 (marketplace, compra e troca simuladas).
+5. **Sprint 4:** T07 → T08 → T09 (marketplace e compra simulada).
 6. **Sprint 5:** T13 → T14 (looks), T15, T16 e ajustes de UX.
 
 ---
